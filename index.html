@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="NEXUS — Next-generation digital experiences. Premium 3D interactive web design agency." />
+  <meta name="keywords" content="digital agency, 3D design, web development, immersive experiences" />
+  <title>NEXUS — Digital Experiences Reimagined</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       DESIGN TOKENS
+    ============================================================ */
+    :root {
+      --void:        #000000;
+      --deep:        #050510;
+      --surface:     #0a0a18;
+      --glass:       rgba(255,255,255,0.04);
+      --glass-border:rgba(255,255,255,0.08);
+      --cyan:        #00f0ff;
+      --purple:      #7b2fff;
+      --rose:        #ff2d78;
+      --white:       #ffffff;
+      --muted:       rgba(255,255,255,0.45);
+      --font-display:'Space Grotesk', sans-serif;
+      --font-body:   'Inter', sans-serif;
+      --ease-out:    cubic-bezier(0.22,1,0.36,1);
+      --ease-spring: cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      background: var(--void);
+      color: var(--white);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      cursor: none;
+    }
+    ::selection { background: var(--cyan); color: var(--void); }
+
+    /* ============================================================
+       CUSTOM CURSOR
+    ============================================================ */
+    #cursor {
+      width: 12px; height: 12px;
+      background: var(--cyan);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s, background 0.2s, width 0.3s var(--ease-spring), height 0.3s var(--ease-spring);
+      mix-blend-mode: difference;
+    }
+    #cursor-ring {
+      width: 40px; height: 40px;
+      border: 1px solid rgba(0,240,255,0.5);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.18s var(--ease-out), width 0.3s var(--ease-spring), height 0.3s var(--ease-spring), border-color 0.3s;
+    }
+    body:has(a:hover) #cursor, body:has(button:hover) #cursor { width: 20px; height: 20px; background: var(--rose); }
+    body:has(a:hover) #cursor-ring, body:has(button:hover) #cursor-ring { width: 60px; height: 60px; border-color: var(--rose); }
+
+    /* ============================================================
+       LOADING SCREEN
+    ============================================================ */
+    #loader {
+      position: fixed; inset: 0;
+      background: var(--void);
+      z-index: 10000;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2rem;
+    }
+    .loader-logo {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .loader-bar-wrap {
+      width: min(320px, 70vw);
+      height: 2px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--rose));
+      border-radius: 2px;
+      transition: width 0.1s linear;
+      box-shadow: 0 0 16px var(--cyan);
+    }
+    .loader-pct {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       NAVIGATION
+    ============================================================ */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 1.25rem 4vw;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.4s, backdrop-filter 0.4s, padding 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(5,5,16,0.85);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      padding: 0.85rem 4vw;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+    }
+    .nav-links {
+      display: flex; gap: 2.5rem;
+      list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      position: relative;
+      transition: color 0.3s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -4px; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s var(--ease-out);
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+    .nav-cta {
+      padding: 0.6rem 1.6rem;
+      border: 1px solid var(--cyan);
+      border-radius: 100px;
+      background: transparent;
+      color: var(--cyan) !important;
+      font-size: 0.82rem !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.1em !important;
+      cursor: none;
+      transition: background 0.3s, box-shadow 0.3s, color 0.3s !important;
+    }
+    .nav-cta:hover {
+      background: var(--cyan) !important;
+      color: var(--void) !important;
+      box-shadow: 0 0 32px rgba(0,240,255,0.4) !important;
+    }
+    .nav-cta::after { display: none !important; }
+    .hamburger {
+      display: none;
+      flex-direction: column; gap: 5px;
+      cursor: none; background: none; border: none; padding: 4px;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 1.5px;
+      background: var(--white);
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    /* ============================================================
+       MOBILE MENU
+    ============================================================ */
+    .mobile-menu {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(5,5,16,0.97);
+      backdrop-filter: blur(24px);
+      z-index: 999;
+      flex-direction: column; align-items: center; justify-content: center;
+      gap: 2.5rem;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      text-decoration: none;
+      font-family: var(--font-display);
+      font-size: 2rem; font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.08em;
+      transition: color 0.3s;
+    }
+    .mobile-menu a:hover { color: var(--cyan); }
+
+    /* ============================================================
+       GRADIENT NOISE BACKGROUND
+    ============================================================ */
+    .bg-gradient {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(123,47,255,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 90%, rgba(0,240,255,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(255,45,120,0.04) 0%, transparent 70%),
+        var(--deep);
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       CANVAS (Three.js)
+    ============================================================ */
+    #hero-canvas {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+
+    /* ============================================================
+       SECTIONS — COMMON
+    ============================================================ */
+    section {
+      position: relative; z-index: 1;
+      padding: clamp(5rem, 10vw, 8rem) 6vw;
+    }
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 1.2rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .section-label::before {
+      content: '';
+      width: 32px; height: 1px;
+      background: var(--cyan);
+    }
+    h2.section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+    .grad-text {
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--purple) 60%, var(--rose) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ============================================================
+       HERO SECTION
+    ============================================================ */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding-top: 7rem;
+      overflow: hidden;
+    }
+    .hero-inner {
+      position: relative; z-index: 2;
+      max-width: 860px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--glass-border);
+      border-radius: 100px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      font-size: 0.76rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+    .hero-badge span { color: var(--cyan); }
+    .hero-badge-dot {
+      width: 6px; height: 6px;
+      background: var(--cyan);
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,240,255,0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(0,240,255,0); }
+    }
+    h1.hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.75rem;
+    }
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 540px;
+      margin-bottom: 3rem;
+    }
+    .hero-actions {
+      display: flex; gap: 1.25rem; flex-wrap: wrap;
+    }
+    .btn-primary {
+      padding: 0.9rem 2.2rem;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      border: none; border-radius: 100px;
+      color: var(--white);
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-primary:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 20px 60px rgba(0,240,255,0.25); }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-secondary {
+      padding: 0.9rem 2.2rem;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 100px;
+      color: var(--white);
+      font-family: var(--font-display);
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: none;
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s var(--ease-spring), border-color 0.3s, box-shadow 0.3s;
+    }
+    .btn-secondary:hover { transform: translateY(-3px); border-color: var(--purple); box-shadow: 0 20px 60px rgba(123,47,255,0.2); }
+    .hero-stats {
+      display: flex; gap: 3rem; flex-wrap: wrap;
+      margin-top: 5rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--glass-border);
+    }
+    .stat { display: flex; flex-direction: column; gap: 0.2rem; }
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--white), var(--muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.76rem; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+    /* ============================================================
+       ABOUT SECTION
+    ============================================================ */
+    #about { background: transparent; }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .about-visual {
+      position: relative;
+      height: 500px;
+    }
+    #about-canvas {
+      width: 100%; height: 100%;
+      border-radius: 24px;
+    }
+    .about-glow {
+      position: absolute; inset: -20px;
+      background: radial-gradient(ellipse at center, rgba(123,47,255,0.2), transparent 70%);
+      pointer-events: none;
+    }
+    .about-content { }
+    .about-body {
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 2rem;
+    }
+    .about-tags {
+      display: flex; flex-wrap: wrap; gap: 0.6rem;
+      margin-top: 2rem;
+    }
+    .tag {
+      padding: 0.4rem 1rem;
+      border: 1px solid var(--glass-border);
+      border-radius: 100px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--glass);
+      transition: border-color 0.3s, color 0.3s, background 0.3s;
+    }
+    .tag:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(0,240,255,0.06); }
+
+    /* ============================================================
+       SERVICES SECTION
+    ============================================================ */
+    #services { background: transparent; }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      max-width: 1200px;
+      margin: 4rem auto 0;
+    }
+    .service-card {
+      padding: 2.5rem 2rem;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s var(--ease-out), border-color 0.4s, box-shadow 0.4s;
+      cursor: none;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .service-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(0,240,255,0.2);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.4), 0 0 60px rgba(0,240,255,0.06);
+    }
+    .service-card:hover::before { opacity: 1; }
+    .service-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 1.75rem;
+    }
+    .service-card:nth-child(1) .service-icon { background: rgba(0,240,255,0.1); }
+    .service-card:nth-child(2) .service-icon { background: rgba(123,47,255,0.1); }
+    .service-card:nth-child(3) .service-icon { background: rgba(255,45,120,0.1); }
+    .service-card:nth-child(4) .service-icon { background: rgba(0,240,255,0.1); }
+    .service-card:nth-child(5) .service-icon { background: rgba(123,47,255,0.1); }
+    .service-card:nth-child(6) .service-icon { background: rgba(255,45,120,0.1); }
+    .service-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+    .service-desc {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: var(--muted);
+    }
+    .service-link {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      text-decoration: none;
+      transition: gap 0.3s;
+    }
+    .service-link:hover { gap: 0.75rem; }
+
+    /* ============================================================
+       PORTFOLIO SECTION
+    ============================================================ */
+    #portfolio { background: transparent; }
+    .portfolio-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      max-width: 1200px; margin: 0 auto 3rem;
+      flex-wrap: wrap; gap: 1.5rem;
+    }
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-template-rows: auto auto;
+      gap: 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .project-card {
+      border-radius: 20px;
+      overflow: hidden;
+      position: relative;
+      cursor: none;
+      aspect-ratio: auto;
+    }
+    .project-card:nth-child(1) { grid-column: 1 / 8; min-height: 360px; }
+    .project-card:nth-child(2) { grid-column: 8 / 13; min-height: 360px; }
+    .project-card:nth-child(3) { grid-column: 1 / 5; min-height: 280px; }
+    .project-card:nth-child(4) { grid-column: 5 / 9; min-height: 280px; }
+    .project-card:nth-child(5) { grid-column: 9 / 13; min-height: 280px; }
+    .project-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.6s var(--ease-out);
+    }
+    .project-card:nth-child(1) .project-bg { background: linear-gradient(135deg, rgba(0,240,255,0.2), rgba(123,47,255,0.3)), #0d0d20; }
+    .project-card:nth-child(2) .project-bg { background: linear-gradient(135deg, rgba(255,45,120,0.2), rgba(123,47,255,0.2)), #120d1a; }
+    .project-card:nth-child(3) .project-bg { background: linear-gradient(135deg, rgba(0,240,255,0.15), rgba(0,0,0,0.5)), #0a1520; }
+    .project-card:nth-child(4) .project-bg { background: linear-gradient(135deg, rgba(123,47,255,0.3), rgba(255,45,120,0.1)), #100a20; }
+    .project-card:nth-child(5) .project-bg { background: linear-gradient(135deg, rgba(0,240,255,0.1), rgba(255,45,120,0.2)), #150a0f; }
+    .project-card:hover .project-bg { transform: scale(1.04); }
+    .project-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 2rem;
+      transition: background 0.4s;
+    }
+    .project-card:hover .project-overlay { background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.1) 60%); }
+    .project-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 0.5rem;
+    }
+    .project-name {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+    }
+    .project-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .project-card:hover .project-desc { opacity: 1; transform: translateY(0); }
+    /* 3D canvas overlays in project cards */
+    .project-canvas-wrap {
+      position: absolute; inset: 0;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .project-canvas-wrap canvas { width: 100% !important; height: 100% !important; }
+
+    /* ============================================================
+       TESTIMONIALS
+    ============================================================ */
+    #testimonials { background: transparent; }
+    .testimonials-inner {
+      max-width: 1200px; margin: 0 auto;
+    }
+    .testimonials-track {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+    }
+    .testi-card {
+      padding: 2.5rem;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.4s var(--ease-out), box-shadow 0.4s;
+      cursor: none;
+    }
+    .testi-card:hover { transform: translateY(-6px); box-shadow: 0 40px 80px rgba(0,0,0,0.3); }
+    .testi-quote {
+      font-size: 3rem;
+      line-height: 1;
+      font-family: Georgia, serif;
+      margin-bottom: 1.25rem;
+    }
+    .testi-card:nth-child(1) .testi-quote { color: var(--cyan); }
+    .testi-card:nth-child(2) .testi-quote { color: var(--purple); }
+    .testi-card:nth-child(3) .testi-quote { color: var(--rose); }
+    .testi-text {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 2rem;
+    }
+    .testi-author {
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .testi-avatar {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .testi-card:nth-child(1) .testi-avatar { background: rgba(0,240,255,0.15); color: var(--cyan); }
+    .testi-card:nth-child(2) .testi-avatar { background: rgba(123,47,255,0.15); color: var(--purple); }
+    .testi-card:nth-child(3) .testi-avatar { background: rgba(255,45,120,0.15); color: var(--rose); }
+    .testi-name { font-family: var(--font-display); font-weight: 600; font-size: 0.9rem; }
+    .testi-role { font-size: 0.75rem; color: var(--muted); margin-top: 0.15rem; }
+    .stars { color: #ffd700; font-size: 0.8rem; letter-spacing: 2px; margin-bottom: 1rem; }
+
+    /* ============================================================
+       CONTACT SECTION
+    ============================================================ */
+    #contact { background: transparent; }
+    .contact-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .contact-info {}
+    .contact-body {
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.8;
+      margin-bottom: 2.5rem;
+    }
+    .contact-items {
+      display: flex; flex-direction: column; gap: 1.25rem;
+    }
+    .contact-item {
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .contact-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .contact-item-text { font-size: 0.9rem; color: var(--muted); }
+    .contact-item-text strong { display: block; color: var(--white); font-weight: 500; font-size: 0.82rem; margin-bottom: 0.2rem; letter-spacing: 0.08em; text-transform: uppercase; }
+    .contact-form {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 0.85rem 1.1rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+      resize: none;
+    }
+    .form-input::placeholder, .form-textarea::placeholder { color: rgba(255,255,255,0.2); }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--cyan);
+      background: rgba(0,240,255,0.04);
+      box-shadow: 0 0 0 3px rgba(0,240,255,0.1);
+    }
+    .form-textarea { height: 130px; }
+    .form-submit {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      border: none; border-radius: 12px;
+      color: var(--white);
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      cursor: none;
+      position: relative; overflow: hidden;
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s;
+    }
+    .form-submit:hover { transform: translateY(-2px); box-shadow: 0 16px 48px rgba(0,240,255,0.25); }
+    .form-submit::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .form-submit:hover::after { opacity: 1; }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    footer {
+      position: relative; z-index: 1;
+      padding: 3rem 6vw;
+      border-top: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1.5rem;
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .footer-copy { font-size: 0.8rem; color: var(--muted); }
+    .footer-socials {
+      display: flex; gap: 1rem;
+    }
+    .social-link {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: border-color 0.3s, transform 0.3s var(--ease-spring), background 0.3s;
+    }
+    .social-link:hover { border-color: var(--cyan); background: rgba(0,240,255,0.08); transform: translateY(-3px); }
+
+    /* ============================================================
+       PARTICLES CANVAS
+    ============================================================ */
+    #particle-canvas {
+      position: fixed; inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    /* ============================================================
+       SCROLL INDICATOR
+    ============================================================ */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--cyan), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    .scroll-text {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(0.7); }
+    }
+
+    /* ============================================================
+       REVEAL ANIMATIONS
+    ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* ============================================================
+       GLITCH TEXT EFFECT
+    ============================================================ */
+    .glitch {
+      position: relative;
+    }
+    .glitch::before, .glitch::after {
+      content: attr(data-text);
+      position: absolute; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--purple) 60%, var(--rose) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .glitch::before {
+      animation: glitch1 4s infinite;
+      clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%);
+    }
+    .glitch::after {
+      animation: glitch2 4s infinite;
+      clip-path: polygon(0 60%, 100% 60%, 100% 75%, 0 75%);
+    }
+    @keyframes glitch1 {
+      0%, 90%, 100% { transform: translate(0); }
+      92% { transform: translate(-2px, 1px); }
+      94% { transform: translate(2px, -1px); }
+    }
+    @keyframes glitch2 {
+      0%, 90%, 100% { transform: translate(0); }
+      93% { transform: translate(2px, 1px); }
+      95% { transform: translate(-2px, -1px); }
+    }
+
+    /* ============================================================
+       GLOW LINE DIVIDER
+    ============================================================ */
+    .glow-divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), var(--purple), var(--rose), transparent);
+      margin: 0;
+      opacity: 0.3;
+    }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .services-grid { grid-template-columns: repeat(2, 1fr); }
+      .testimonials-track { grid-template-columns: repeat(2, 1fr); }
+      .project-card:nth-child(1) { grid-column: 1 / 13; }
+      .project-card:nth-child(2) { grid-column: 1 / 7; }
+      .project-card:nth-child(3) { grid-column: 7 / 13; }
+      .project-card:nth-child(4) { grid-column: 1 / 7; }
+      .project-card:nth-child(5) { grid-column: 7 / 13; }
+      .about-grid { grid-template-columns: 1fr; }
+      .about-visual { height: 340px; }
+      .contact-inner { grid-template-columns: 1fr; gap: 3rem; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .services-grid { grid-template-columns: 1fr; }
+      .testimonials-track { grid-template-columns: 1fr; }
+      .portfolio-grid { grid-template-columns: 1fr; }
+      .project-card:nth-child(n) { grid-column: 1 / -1; min-height: 240px; }
+      .hero-stats { gap: 1.75rem; }
+      footer { flex-direction: column; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Gradient Background -->
+  <div class="bg-gradient"></div>
+
+  <!-- Particle Canvas -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- ===== LOADING SCREEN ===== -->
+  <div id="loader">
+    <div class="loader-logo">NEXUS</div>
+    <div class="loader-bar-wrap">
+      <div class="loader-bar" id="loader-bar"></div>
+    </div>
+    <div class="loader-pct" id="loader-pct">0%</div>
+  </div>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav id="nav">
+    <a href="#hero" class="nav-logo">NEXUS</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#portfolio">Work</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+      <li><a href="#contact" class="nav-cta">Let's Talk</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#about" class="mob-link">About</a>
+    <a href="#services" class="mob-link">Services</a>
+    <a href="#portfolio" class="mob-link">Work</a>
+    <a href="#testimonials" class="mob-link">Reviews</a>
+    <a href="#contact" class="mob-link">Contact</a>
+  </div>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section id="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-inner">
+      <div class="hero-badge reveal">
+        <div class="hero-badge-dot"></div>
+        <span>Available for projects</span> — Q3 2026
+      </div>
+      <h1 class="hero-title reveal reveal-delay-1">
+        We Build<br>
+        <span class="grad-text glitch" data-text="Digital Futures">Digital Futures</span>
+      </h1>
+      <p class="hero-sub reveal reveal-delay-2">
+        NEXUS crafts immersive 3D digital experiences that redefine how brands connect with their world. Premium design. Cinematic motion. Uncompromising execution.
+      </p>
+      <div class="hero-actions reveal reveal-delay-3">
+        <button class="btn-primary" onclick="document.getElementById('portfolio').scrollIntoView({behavior:'smooth'})">View Our Work</button>
+        <button class="btn-secondary" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Start a Project</button>
+      </div>
+      <div class="hero-stats reveal reveal-delay-4">
+        <div class="stat">
+          <span class="stat-num" data-count="140">0</span>
+          <span class="stat-label">Projects Delivered</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="98">0</span>
+          <span class="stat-label">Client Satisfaction</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="12">0</span>
+          <span class="stat-label">Awards Won</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" data-count="5">0</span>
+          <span class="stat-label">Years of Mastery</span>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <div class="scroll-line"></div>
+      <span class="scroll-text">Scroll</span>
+    </div>
+  </section>
+
+  <div class="glow-divider"></div>
+
+  <!-- ===== ABOUT SECTION ===== -->
+  <section id="about">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="about-glow"></div>
+        <canvas id="about-canvas"></canvas>
+      </div>
+      <div class="about-content">
+        <div class="section-label reveal">Who We Are</div>
+        <h2 class="section-title reveal reveal-delay-1">
+          Design at the<br><span class="grad-text">Intersection of<br>Art &amp; Technology</span>
+        </h2>
+        <p class="about-body reveal reveal-delay-2">
+          We're a collective of designers, engineers, and storytellers obsessed with building digital experiences that feel genuinely alive. Every pixel is intentional. Every interaction is earned. Every project is a manifesto.
+        </p>
+        <p class="about-body reveal reveal-delay-3">
+          From real-time 3D environments to immersive micro-animations, we push the boundaries of what's possible in the browser — and we never settle for anything less than extraordinary.
+        </p>
+        <div class="about-tags reveal reveal-delay-4">
+          <span class="tag">Three.js</span>
+          <span class="tag">WebGL</span>
+          <span class="tag">GSAP</span>
+          <span class="tag">React Three Fiber</span>
+          <span class="tag">Spline</span>
+          <span class="tag">Framer Motion</span>
+          <span class="tag">Shader Art</span>
+          <span class="tag">Motion Design</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="glow-divider"></div>
+
+  <!-- ===== SERVICES SECTION ===== -->
+  <section id="services">
+    <div style="max-width:1200px;margin:0 auto">
+      <div class="section-label reveal">What We Do</div>
+      <h2 class="section-title reveal reveal-delay-1" style="max-width:600px">
+        Services Crafted for<br><span class="grad-text">The Exceptional</span>
+      </h2>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-icon">🌐</div>
+        <h3 class="service-title">Immersive 3D Web</h3>
+        <p class="service-desc">Real-time 3D environments built with WebGL, Three.js, and custom shaders that run at 60fps in any browser. The future of digital, today.</p>
+        <a href="#contact" class="service-link">Explore →</a>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-icon">✦</div>
+        <h3 class="service-title">Motion & Animation</h3>
+        <p class="service-desc">Cinematic scroll experiences, micro-interactions, and physics-driven animations that make users feel something every time they move through your product.</p>
+        <a href="#contact" class="service-link">Explore →</a>
+      </div>
+      <div class="service-card reveal reveal-delay-2">
+        <div class="service-icon">🎨</div>
+        <h3 class="service-title">Brand Identity</h3>
+        <p class="service-desc">Visual systems built to be distinct, flexible, and alive — logos, palettes, typography, and motion identity that carry meaning and command attention.</p>
+        <a href="#contact" class="service-link">Explore →</a>
+      </div>
+      <div class="service-card reveal reveal-delay-3">
+        <div class="service-icon">⚡</div>
+        <h3 class="service-title">Performance Engineering</h3>
+        <p class="service-desc">Lightning-fast, GPU-optimized builds with lazy loading, WASM modules, and cutting-edge rendering pipelines. Stunning and sub-second.</p>
+        <a href="#contact" class="service-link">Explore →</a>
+      </div>
+      <div class="service-card reveal reveal-delay-4">
+        <div class="service-icon">🔮</div>
+        <h3 class="service-title">AR/VR Experiences</h3>
+        <p class="service-desc">WebXR-powered augmented and virtual reality experiences that dissolve the line between digital and physical — no headset required.</p>
+        <a href="#contact" class="service-link">Explore →</a>
+      </div>
+      <div class="service-card reveal reveal-delay-5">
+        <div class="service-icon">🛸</div>
+        <h3 class="service-title">AI-Powered Products</h3>
+        <p class="service-desc">Intelligent interfaces that learn, adapt, and respond — built on the latest LLMs and generative models, wrapped in premium UX that people actually want to use.</p>
+        <a href="#contact" class="service-link">Explore →</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="glow-divider"></div>
+
+  <!-- ===== PORTFOLIO SECTION ===== -->
+  <section id="portfolio">
+    <div class="portfolio-header">
+      <div>
+        <div class="section-label reveal">Selected Work</div>
+        <h2 class="section-title reveal reveal-delay-1">Projects That<br><span class="grad-text">Define Eras</span></h2>
+      </div>
+      <button class="btn-secondary reveal" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">All Projects →</button>
+    </div>
+    <div class="portfolio-grid">
+      <div class="project-card reveal">
+        <div class="project-bg"></div>
+        <div class="project-canvas-wrap" id="proj-canvas-1"></div>
+        <div class="project-overlay">
+          <span class="project-tag">WebGL · 3D · Motion</span>
+          <h3 class="project-name">AEON — Luxury Fashion House</h3>
+          <p class="project-desc">A fully immersive 3D showroom with real-time fabric simulation and cinematic camera paths.</p>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-bg"></div>
+        <div class="project-overlay">
+          <span class="project-tag">AI · Dashboard · SaaS</span>
+          <h3 class="project-name">Orbit — AI Analytics Platform</h3>
+          <p class="project-desc">A living data dashboard with particle-based visualizations and predictive intelligence.</p>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-2">
+        <div class="project-bg"></div>
+        <div class="project-overlay">
+          <span class="project-tag">AR · Retail · WebXR</span>
+          <h3 class="project-name">Luma — AR Try-On</h3>
+          <p class="project-desc">Browser-native AR that puts products in the real world with photorealistic accuracy.</p>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-3">
+        <div class="project-bg"></div>
+        <div class="project-overlay">
+          <span class="project-tag">Brand · Identity · Motion</span>
+          <h3 class="project-name">Pulse — FinTech Identity</h3>
+          <p class="project-desc">A complete motion brand system from mark to interaction library.</p>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-4">
+        <div class="project-bg"></div>
+        <div class="project-overlay">
+          <span class="project-tag">3D · NFT · Web3</span>
+          <h3 class="project-name">Void — Digital Art Gallery</h3>
+          <p class="project-desc">An infinite 3D gallery for generative art with real-time shader effects.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="glow-divider"></div>
+
+  <!-- ===== TESTIMONIALS SECTION ===== -->
+  <section id="testimonials">
+    <div class="testimonials-inner">
+      <div class="section-label reveal">Client Voices</div>
+      <h2 class="section-title reveal reveal-delay-1" style="max-width:560px">
+        What World-Class<br><span class="grad-text">Teams Say</span>
+      </h2>
+      <div class="testimonials-track">
+        <div class="testi-card reveal">
+          <div class="stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">NEXUS didn't just build us a website — they built us a world. The 3D hero section alone tripled our demo requests in the first week. Genuinely extraordinary work.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">AK</div>
+            <div>
+              <div class="testi-name">Ariana Kim</div>
+              <div class="testi-role">CEO, Solstice Labs</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card reveal reveal-delay-1">
+          <div class="stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">We've worked with agencies charging 10× more who delivered a fraction of this quality. The attention to micro-interactions and performance optimization is unmatched.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">MR</div>
+            <div>
+              <div class="testi-name">Marcus Reyes</div>
+              <div class="testi-role">Head of Product, Drift Capital</div>
+            </div>
+          </div>
+        </div>
+        <div class="testi-card reveal reveal-delay-2">
+          <div class="stars">★★★★★</div>
+          <div class="testi-quote">"</div>
+          <p class="testi-text">The AR try-on experience they built for us was featured in Wired and Fast Company. Our conversion rate jumped 40%. This team is operating in a different dimension.</p>
+          <div class="testi-author">
+            <div class="testi-avatar">SL</div>
+            <div>
+              <div class="testi-name">Sophie Laurent</div>
+              <div class="testi-role">CMO, ÉCLAT Paris</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="glow-divider"></div>
+
+  <!-- ===== CONTACT SECTION ===== -->
+  <section id="contact">
+    <div class="contact-inner">
+      <div class="contact-info">
+        <div class="section-label reveal">Get in Touch</div>
+        <h2 class="section-title reveal reveal-delay-1">
+          Ready to Build<br><span class="grad-text">Something Legendary?</span>
+        </h2>
+        <p class="contact-body reveal reveal-delay-2">
+          We take on a select number of projects each quarter. If you have a vision worth realizing, we'd love to hear it.
+        </p>
+        <div class="contact-items reveal reveal-delay-3">
+          <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <div class="contact-item-text"><strong>Location</strong>San Francisco, CA · Remote Worldwide</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">✉️</div>
+            <div class="contact-item-text"><strong>Email</strong>hello@nexus.studio</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">⏱️</div>
+            <div class="contact-item-text"><strong>Response Time</strong>Within 24 hours</div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form reveal reveal-delay-2">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-input" placeholder="Alex Johnson" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" placeholder="alex@company.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Project Budget</label>
+          <input type="text" class="form-input" placeholder="$25k – $50k" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tell Us About Your Vision</label>
+          <textarea class="form-textarea" placeholder="We're building a next-generation product platform and need..."></textarea>
+        </div>
+        <button class="form-submit" id="submit-btn">Send Message →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="footer-logo">NEXUS</div>
+    <div class="footer-copy">© 2026 Nexus Studio. All rights reserved.</div>
+    <div class="footer-socials">
+      <a href="#" class="social-link" aria-label="Twitter">𝕏</a>
+      <a href="#" class="social-link" aria-label="LinkedIn">in</a>
+      <a href="#" class="social-link" aria-label="Dribbble">🏀</a>
+      <a href="#" class="social-link" aria-label="GitHub">⌥</a>
+    </div>
+  </footer>
+
+  <!-- THREE.JS CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+  /* ============================================================
+     LOADING SCREEN
+  ============================================================ */
+  (function() {
+    const bar = document.getElementById('loader-bar');
+    const pct = document.getElementById('loader-pct');
+    const loader = document.getElementById('loader');
+    let progress = 0;
+    const interval = setInterval(() => {
+      progress += Math.random() * 12 + 3;
+      if (progress >= 100) {
+        progress = 100;
+        clearInterval(interval);
+        setTimeout(() => {
+          loader.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+          loader.style.opacity = '0';
+          loader.style.transform = 'scale(1.02)';
+          setTimeout(() => loader.style.display = 'none', 800);
+          initAll();
+        }, 300);
+      }
+      bar.style.width = progress + '%';
+      pct.textContent = Math.floor(progress) + '%';
+    }, 80);
+  })();
+
+  /* ============================================================
+     CURSOR
+  ============================================================ */
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animateCursor() {
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    cursorRing.style.left = rx + 'px';
+    cursorRing.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+
+  /* ============================================================
+     NAV SCROLL
+  ============================================================ */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* ============================================================
+     HAMBURGER
+  ============================================================ */
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+  document.querySelectorAll('.mob-link').forEach(l => {
+    l.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      mobileMenu.classList.remove('open');
+    });
+  });
+
+  /* ============================================================
+     REVEAL ON SCROLL
+  ============================================================ */
+  function setupReveal() {
+    const elements = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+    }, { threshold: 0.12 });
+    elements.forEach(el => observer.observe(el));
+  }
+
+  /* ============================================================
+     COUNTER ANIMATION
+  ============================================================ */
+  function setupCounters() {
+    const counters = document.querySelectorAll('[data-count]');
+    const suffixes = { '140': '+', '98': '%', '12': '+', '5': '+' };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const el = e.target;
+          const target = parseInt(el.dataset.count);
+          const suffix = suffixes[el.dataset.count] || '';
+          let current = 0;
+          const step = target / 60;
+          const timer = setInterval(() => {
+            current = Math.min(current + step, target);
+            el.textContent = Math.floor(current) + suffix;
+            if (current >= target) clearInterval(timer);
+          }, 25);
+          observer.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(c => observer.observe(c));
+  }
+
+  /* ============================================================
+     PARTICLE BACKGROUND
+  ============================================================ */
+  function initParticles() {
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+
+    function createParticles() {
+      const count = Math.min(Math.floor(W * H / 12000), 120);
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        r: Math.random() * 1.5 + 0.3,
+        alpha: Math.random() * 0.5 + 0.1,
+        color: ['#00f0ff','#7b2fff','#ff2d78'][Math.floor(Math.random()*3)]
+      }));
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.fill();
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+        if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      });
+
+      // Draw connections
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx*dx + dy*dy);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.strokeStyle = particles[i].color;
+            ctx.globalAlpha = (1 - dist/130) * 0.08;
+            ctx.lineWidth = 0.5;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawParticles);
+    }
+
+    window.addEventListener('resize', () => { resize(); createParticles(); });
+    resize(); createParticles(); drawParticles();
+  }
+
+  /* ============================================================
+     HERO THREE.JS — NEURAL MESH SPHERE
+  ============================================================ */
+  function initHeroThree() {
+    const canvas = document.getElementById('hero-canvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 5);
+
+    // Lights
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.1);
+    scene.add(ambientLight);
+
+    const cyanLight = new THREE.PointLight(0x00f0ff, 3, 15);
+    cyanLight.position.set(3, 3, 3);
+    scene.add(cyanLight);
+
+    const purpleLight = new THREE.PointLight(0x7b2fff, 3, 15);
+    purpleLight.position.set(-3, -2, 2);
+    scene.add(purpleLight);
+
+    const roseLight = new THREE.PointLight(0xff2d78, 2, 10);
+    roseLight.position.set(0, 4, -2);
+    scene.add(roseLight);
+
+    // Main sphere — wireframe neural mesh
+    const sphereGeo = new THREE.IcosahedronGeometry(1.6, 5);
+    const sphereMat = new THREE.MeshPhongMaterial({
+      color: 0x0a0a1a,
+      emissive: 0x001122,
+      wireframe: false,
+      transparent: true,
+      opacity: 0.85,
+      shininess: 120,
+    });
+    const sphere = new THREE.Mesh(sphereGeo, sphereMat);
+    sphere.position.set(3, 0, 0);
+    scene.add(sphere);
+
+    // Wireframe overlay
+    const wireMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff, wireframe: true, transparent: true, opacity: 0.12 });
+    const wireSphere = new THREE.Mesh(sphereGeo, wireMat);
+    wireSphere.position.copy(sphere.position);
+    scene.add(wireSphere);
+
+    // Outer glow ring
+    const torusGeo = new THREE.TorusGeometry(2.2, 0.012, 16, 120);
+    const torusMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.35 });
+    const torus1 = new THREE.Mesh(torusGeo, torusMat);
+    torus1.position.copy(sphere.position);
+    torus1.rotation.x = Math.PI / 3;
+    scene.add(torus1);
+
+    const torusMat2 = new THREE.MeshBasicMaterial({ color: 0x7b2fff, transparent: true, opacity: 0.25 });
+    const torus2 = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.008, 16, 120), torusMat2);
+    torus2.position.copy(sphere.position);
+    torus2.rotation.x = -Math.PI / 4;
+    torus2.rotation.y = Math.PI / 5;
+    scene.add(torus2);
+
+    // Floating particles around the sphere
+    const partGeo = new THREE.BufferGeometry();
+    const partCount = 300;
+    const positions = new Float32Array(partCount * 3);
+    const speeds = [];
+    for (let i = 0; i < partCount; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      const r = 2 + Math.random() * 2.5;
+      positions[i*3]   = sphere.position.x + r * Math.sin(phi) * Math.cos(theta);
+      positions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+      positions[i*3+2] = r * Math.cos(phi);
+      speeds.push({ theta, phi, r, speed: (Math.random() - 0.5) * 0.004, baseR: r });
+    }
+    partGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const partMat = new THREE.PointsMaterial({ color: 0x00f0ff, size: 0.02, transparent: true, opacity: 0.7 });
+    const partSystem = new THREE.Points(partGeo, partMat);
+    scene.add(partSystem);
+
+    // Small floating cubes
+    const cubeGroup = new THREE.Group();
+    for (let i = 0; i < 8; i++) {
+      const s = 0.06 + Math.random() * 0.1;
+      const cGeo = new THREE.BoxGeometry(s, s, s);
+      const cMat = new THREE.MeshPhongMaterial({
+        color: [0x00f0ff, 0x7b2fff, 0xff2d78][Math.floor(Math.random()*3)],
+        transparent: true, opacity: 0.7, shininess: 200
+      });
+      const cube = new THREE.Mesh(cGeo, cMat);
+      const angle = (i / 8) * Math.PI * 2;
+      const rad = 3 + Math.random() * 1.5;
+      cube.position.set(sphere.position.x + Math.cos(angle) * rad, (Math.random()-0.5) * 4, (Math.random()-0.5)*2);
+      cube.userData = { angle, rad, speed: 0.003 + Math.random() * 0.004, yOffset: cube.position.y };
+      cubeGroup.add(cube);
+    }
+    scene.add(cubeGroup);
+
+    // Mouse interaction
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', e => {
+      mouseX = (e.clientX / window.innerWidth  - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    let targetX = 0, targetY = 0;
+    const clock = new THREE.Clock();
+
+    function animate() {
+      const t = clock.getElapsedTime();
+      requestAnimationFrame(animate);
+
+      targetX += (mouseX * 0.5 - targetX) * 0.05;
+      targetY += (-mouseY * 0.5 - targetY) * 0.05;
+
+      sphere.rotation.y = t * 0.15 + targetX * 0.5;
+      sphere.rotation.x = targetY * 0.3;
+      wireSphere.rotation.copy(sphere.rotation);
+
+      torus1.rotation.z = t * 0.2 + targetX * 0.3;
+      torus1.rotation.y = targetY * 0.2;
+      torus2.rotation.z = -t * 0.15;
+      torus2.rotation.x = Math.PI / 4 + targetY * 0.2;
+
+      cyanLight.position.x  = 3 + Math.sin(t * 0.7) * 2 + targetX * 2;
+      cyanLight.position.y  = Math.cos(t * 0.5) * 2 + targetY * 2;
+      purpleLight.position.x = -3 + Math.cos(t * 0.6) * 2 - targetX * 2;
+      purpleLight.position.y = Math.sin(t * 0.4) * 2 - targetY * 2;
+
+      // Animate floating cubes
+      cubeGroup.children.forEach((cube, i) => {
+        cube.userData.angle += cube.userData.speed;
+        cube.position.x = sphere.position.x + Math.cos(cube.userData.angle) * cube.userData.rad;
+        cube.position.z = Math.sin(cube.userData.angle) * cube.userData.rad * 0.5;
+        cube.position.y = cube.userData.yOffset + Math.sin(t + i) * 0.3;
+        cube.rotation.x += 0.01; cube.rotation.y += 0.01;
+      });
+
+      // Breathe sphere
+      const breathe = 1 + Math.sin(t * 0.8) * 0.025;
+      sphere.scale.setScalar(breathe);
+      wireSphere.scale.setScalar(breathe);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  }
+
+  /* ============================================================
+     ABOUT THREE.JS — DNA HELIX / TORUS KNOT
+  ============================================================ */
+  function initAboutThree() {
+    const canvas = document.getElementById('about-canvas');
+    const parent = canvas.parentElement;
+    const W = parent.clientWidth;
+    const H = parent.clientHeight;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(W, H);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, W/H, 0.1, 100);
+    camera.position.set(0, 0, 5);
+
+    const ambient = new THREE.AmbientLight(0xffffff, 0.15);
+    scene.add(ambient);
+
+    const l1 = new THREE.PointLight(0x7b2fff, 4, 10);
+    l1.position.set(2, 2, 2);
+    scene.add(l1);
+
+    const l2 = new THREE.PointLight(0x00f0ff, 3, 10);
+    l2.position.set(-2, -2, 1);
+    scene.add(l2);
+
+    // Torus knot — the signature sculptural form
+    const knotGeo = new THREE.TorusKnotGeometry(1.2, 0.28, 200, 24, 3, 5);
+    const knotMat = new THREE.MeshPhongMaterial({
+      color: 0x0d0d22,
+      emissive: 0x110044,
+      shininess: 200,
+      specular: new THREE.Color(0x7b2fff),
+      transparent: true,
+      opacity: 0.92,
+    });
+    const knot = new THREE.Mesh(knotGeo, knotMat);
+    scene.add(knot);
+
+    // Wireframe overlay
+    const knotWire = new THREE.Mesh(knotGeo, new THREE.MeshBasicMaterial({ color: 0x7b2fff, wireframe: true, transparent: true, opacity: 0.09 }));
+    scene.add(knotWire);
+
+    // Orbit particles
+    const pCount = 200;
+    const pPos = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i*3]   = (Math.random()-0.5) * 5;
+      pPos[i*3+1] = (Math.random()-0.5) * 5;
+      pPos[i*3+2] = (Math.random()-0.5) * 5;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMesh = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x7b2fff, size: 0.03, transparent: true, opacity: 0.6 }));
+    scene.add(pMesh);
+
+    let mouseX = 0, mouseY = 0;
+    const aboutSection = document.getElementById('about');
+    aboutSection.addEventListener('mousemove', e => {
+      mouseX = (e.clientX / window.innerWidth  - 0.5);
+      mouseY = (e.clientY / window.innerHeight - 0.5);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      const t = clock.getElapsedTime();
+      requestAnimationFrame(animate);
+      knot.rotation.x = t * 0.12 + mouseY * 0.5;
+      knot.rotation.y = t * 0.18 + mouseX * 0.5;
+      knotWire.rotation.copy(knot.rotation);
+      pMesh.rotation.y = t * 0.05;
+      l1.position.x = Math.sin(t*0.5) * 3;
+      l1.position.y = Math.cos(t*0.4) * 2;
+      renderer.render(scene, camera);
+    }
+    animate();
+  }
+
+  /* ============================================================
+     FORM SUBMIT ANIMATION
+  ============================================================ */
+  function setupForm() {
+    const btn = document.getElementById('submit-btn');
+    btn.addEventListener('click', () => {
+      const original = btn.textContent;
+      btn.textContent = 'Sending...';
+      btn.style.opacity = '0.7';
+      setTimeout(() => {
+        btn.textContent = '✓ Message Sent!';
+        btn.style.opacity = '1';
+        btn.style.background = 'linear-gradient(135deg, #00c853, #00e676)';
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.style.background = 'linear-gradient(135deg, var(--cyan), var(--purple))';
+        }, 3000);
+      }, 1500);
+    });
+  }
+
+  /* ============================================================
+     CARD TILT EFFECT
+  ============================================================ */
+  function setupTilt() {
+    document.querySelectorAll('.service-card, .testi-card, .project-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width  - 0.5;
+        const y = (e.clientY - rect.top)  / rect.height - 0.5;
+        card.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) translateY(-8px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+
+  /* ============================================================
+     INIT ALL
+  ============================================================ */
+  function initAll() {
+    setupReveal();
+    setupCounters();
+    initParticles();
+    initHeroThree();
+
+    // Delay about canvas until section is visible
+    const aboutObs = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        initAboutThree();
+        aboutObs.disconnect();
+      }
+    }, { threshold: 0.2 });
+    aboutObs.observe(document.getElementById('about'));
+
+    setupTilt();
+    setupForm();
+
+    // Mark initial reveals as visible (hero elements)
+    setTimeout(() => {
+      document.querySelectorAll('#hero .reveal').forEach(el => el.classList.add('visible'));
+    }, 100);
+  }
+  </script>
+</body>
+</html>
